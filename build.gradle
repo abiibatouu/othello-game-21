@@ -1,9 +1,8 @@
 plugins {
     id 'java'
     id 'application'
-    id 'org.javamodularity.moduleplugin' version '1.8.12'
     id 'org.openjfx.javafxplugin' version '0.1.0'
-    id 'org.beryx.jlink' version '3.0.1'
+    id 'com.gradleup.shadow' version '9.2.2'
 }
 
 group 'fr.univ_amu.m1info.board_game_library'
@@ -15,12 +14,12 @@ repositories {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(22)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
 ext {
-    junitVersion = '5.10.2'
+    junitVersion = '6.0.0'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -30,11 +29,19 @@ tasks.withType(JavaCompile).configureEach {
 application {
     mainModule = 'fr.univ_amu.m1info.board_game_library'
     mainClass = 'fr.univ_amu.m1info.board_game_library.HelloApplication'
+    applicationDefaultJvmArgs = ['--enable-native-access=javafx.graphics']
+}
+
+jar {
+    manifest {
+        attributes 'Main-Class': 'fr.univ_amu.m1info.board_game_library.HelloApplication'
+        attributes 'Automatic-Module-Name': 'fr.univ_amu.m1info.board_game_library'
+    }
 }
 
 javafx {
-    version = '22.0.1'
-    modules = ['javafx.controls', 'javafx.fxml']
+    version = '25'
+    modules = ['javafx.controls']
 }
 
 dependencies {
@@ -42,18 +49,11 @@ dependencies {
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")
 }
 
+tasks.compileJava {
+    options.forkOptions.jvmArgs = ["--enable-native-access=ALL-UNNAMED"]
+}
+
 test {
     useJUnitPlatform()
 }
 
-jlink {
-    imageZip = project.file("${rootProject.layout.buildDirectory}/distributions/app-${javafx.platform.classifier}.zip")
-    options = ['--strip-debug', '2', '--no-header-files', '--no-man-pages']
-    launcher {
-        name = 'app'
-    }
-}
-
-jlinkZip {
-    group = 'distribution'
-}
