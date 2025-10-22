@@ -21,9 +21,9 @@ public class Bar extends HBox {
         setAlignment(Pos.CENTER);
     }
 
-    public void addLabel(String id, String initialText){
+    public synchronized void addLabel(String id, String initialText){
         if(labeledElements.containsKey(id)){
-            throw new IllegalArgumentException("Label " + id + " already exists");
+            return;
         }
         Label label = new Label(initialText);
         label.setAlignment(Pos.BASELINE_CENTER);
@@ -31,11 +31,23 @@ public class Bar extends HBox {
         this.getChildren().add(label);
     }
 
-    public void setButtonAction(String id, ButtonActionOnClick buttonActionOnClick){
-       buttons.get(id).setOnAction(_ -> buttonActionOnClick.onClick());
+    public synchronized void removeLabeledElement(String id){
+        if(labeledElements.containsKey(id)){
+            Labeled labeled = labeledElements.get(id);
+            getChildren().remove(labeled);
+            labeledElements.remove(id);
+            buttons.remove(id);
+        }
     }
 
-    public void addButton(String id, String label){
+    public void setButtonAction(String id, ButtonActionOnClick buttonActionOnClick){
+        if(!buttons.containsKey(id)){
+            throw new IllegalArgumentException("Button " + id + " does not exist");
+        }
+        buttons.get(id).setOnAction(_ -> buttonActionOnClick.onClick());
+    }
+
+    public synchronized void addButton(String id, String label){
         Button button = new Button(label);
         labeledElements.put(id, button);
         buttons.put(id, button);

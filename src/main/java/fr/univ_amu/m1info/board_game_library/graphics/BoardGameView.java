@@ -2,7 +2,8 @@ package fr.univ_amu.m1info.board_game_library.graphics;
 
 /**
  * Interface representing the view for a board game.
- * It defines methods for updating the visual elements of the game.
+ * It defines methods for updating and managing the visual elements of the game,
+ * such as board cells, labels, and buttons.
  */
 public interface BoardGameView {
 
@@ -41,5 +42,31 @@ public interface BoardGameView {
      */
     void removeShapesAtCell(int row, int column);
 
+    /**
+     * Removes all shapes from all cells of the board.
+     */
+    void resetBoard();
 
+    /**
+     * Removes a labeled element from the game view.
+     *
+     * @param id the identifier of the labeled element to remove.
+     */
+    void removeLabeledElement(String id);
+
+    /**
+     * Adds a new label to the game view.
+     *
+     * @param label the text to display in the label.
+     * @param id the unique identifier to assign to the label.
+     */
+    void addLabel(String label, String id);
+
+    /**
+     * Adds a new button to the game view.
+     *
+     * @param label the text to display on the button.
+     * @param id the unique identifier to assign to the button.
+     */
+    void addButton(String label, String id);
 }

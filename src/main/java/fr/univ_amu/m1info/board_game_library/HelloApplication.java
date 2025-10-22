@@ -12,7 +12,7 @@ public class HelloApplication {
 
     private static class HelloController implements BoardGameController {
         private BoardGameView view;
-
+        private boolean hasLabel = true;
         @Override
         public void initializeViewOnStart(BoardGameView view) {
             changeCellColors(view, Color.GREEN, Color.LIGHTGREEN);
@@ -28,31 +28,50 @@ public class HelloApplication {
 
         @Override
         public void buttonActionOnClick(String buttonId) {
+
             switch (buttonId) {
                 case "ButtonChangeLabel" -> {
-                    view.updateLabeledElement("SampleLabel", "Updated Text");
-                    view.updateLabeledElement("ButtonChangeLabel", "Updated Text");
+                    view.resetBoard();
+                    view.updateLabeledElement("label", "Updated Text");
+                    view.updateLabeledElement("ButtonChangeLabel", "Reset board");
                 }
                 case "ButtonStarSquare" -> {
-                    changeCellColors(view, Color.GREEN, Color.DARKGREEN);
+                    changeCellColors(view, Color.DARKGREEN, Color.GREEN);
                     changeShapes(view, Shape.STAR, Color.DARKBLUE, Shape.SQUARE, Color.DARKRED);
                 }
-                case "ButtonDiamondCircle" -> {
-                    changeCellColors(view, Color.WHITE, Color.DARKBLUE);
-                    changeShapes(view, Shape.DIAMOND, Color.LIGHTBLUE, Shape.CIRCLE, Color.RED);
+                case "WithLabel" -> {
+
+                        if(hasLabel) {
+                            view.removeLabeledElement("label");
+                            view.addButton("Add label", "WithoutLabel");
+                            view.removeLabeledElement("WithLabel");
+                            hasLabel = false;
+                        }
+
+                }
+                case "WithoutLabel" -> {
+
+                        if(!hasLabel) {
+                            view.removeLabeledElement("WithoutLabel");
+                            view.addButton("Remove label", "WithLabel");
+                            view.addLabel( "label", "label");
+                            hasLabel = true;
+                        }
+
+
                 }
                 default -> throw new IllegalStateException("Unexpected event, button id : " + buttonId);
             }
         }
     }
 
-    public static void main(String[] args) {
+    static void main() {
         BoardGameConfiguration boardGameConfiguration = new BoardGameConfiguration("Hello World",
                 new BoardGameDimensions(8, 8),
-                List.of(new LabeledElementConfiguration("Change button & label", "ButtonChangeLabel", LabeledElementKind.BUTTON),
-                        new LabeledElementConfiguration("Add squares and stars", "ButtonStarSquare", LabeledElementKind.BUTTON),
-                        new LabeledElementConfiguration("Add diamonds and circles", "ButtonDiamondCircle", LabeledElementKind.BUTTON),
-                        new LabeledElementConfiguration("Initial Text", "Initial Text", LabeledElementKind.TEXT)
+                List.of(new LabeledElementConfiguration("Change button & reset board", "ButtonChangeLabel", LabeledElementKind.BUTTON),
+                        new LabeledElementConfiguration("Add squares & stars", "ButtonStarSquare", LabeledElementKind.BUTTON),
+                        new LabeledElementConfiguration("Remove label", "WithLabel", LabeledElementKind.BUTTON),
+                        new LabeledElementConfiguration("Text", "label", LabeledElementKind.TEXT)
                 ));
         BoardGameController controller = new HelloController();
         BoardGameApplicationLauncher launcher = JavaFXBoardGameApplicationLauncher.getInstance();

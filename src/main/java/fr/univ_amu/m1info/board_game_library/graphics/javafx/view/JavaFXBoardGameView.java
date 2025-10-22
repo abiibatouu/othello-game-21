@@ -37,6 +37,8 @@ public class JavaFXBoardGameView implements BoardGameControllableView {
         stage.setScene(scene);
     }
 
+
+
     @Override
     public synchronized void updateLabeledElement(String id, String newText) {
         bar.updateLabel(id, newText);
@@ -57,6 +59,15 @@ public class JavaFXBoardGameView implements BoardGameControllableView {
         boardGridView.removeShapesAtSquare(row, column);
     }
 
+    @Override
+    public synchronized void resetBoard() {
+        for(int row = 0; row < boardGridView.getRowCount(); row++){
+            for(int column = 0; column < boardGridView.getColumnCount(); column++){
+                removeShapesAtCell(row, column);
+            }
+        }
+    }
+
     public BoardGridView getBoardGridView() {
         return boardGridView;
     }
@@ -69,15 +80,27 @@ public class JavaFXBoardGameView implements BoardGameControllableView {
         return bar;
     }
 
-
-
-    public void buttonActionOnclick(String id){
+    public synchronized void buttonActionOnclick(String id){
         controller.buttonActionOnClick(id);
     }
 
-    public void boardActionOnclick(int row, int column){
+    public synchronized void boardActionOnclick(int row, int column){
         controller.boardActionOnClick(row, column);
     }
 
+    @Override
+    public synchronized void removeLabeledElement(String id) {
+        bar.removeLabeledElement(id);
+    }
 
+    @Override
+    public synchronized void addLabel(String label, String id) {
+        bar.addLabel(label, id);
+    }
+
+    @Override
+    public synchronized void addButton(String label, String id) {
+        bar.addButton(id,label);
+        bar.setButtonAction(id, () -> buttonActionOnclick(id));
+    }
 }
