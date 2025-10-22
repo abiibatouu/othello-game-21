@@ -1,4 +1,4 @@
-image: gradle:jdk22-alpine
+image: gradle:9.1.0-jdk-lts-and-current-alpine
 
 stages:
   - build
