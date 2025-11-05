@@ -12,92 +12,122 @@ public class HelloApplication {
 
     private static class HelloController implements BoardGameController {
         private BoardGameView view;
-        private boolean hasLabel = true;
+        private boolean gameStarted = false;
+        private boolean currentPlayerIsBlack = true; // Noir commence
+
         @Override
         public void initializeViewOnStart(BoardGameView view) {
-            changeCellColors(view, Color.GREEN, Color.LIGHTGREEN);
-            changeShapes(view, Shape.TRIANGLE, Color.BLACK, Shape.CIRCLE, Color.RED);
             this.view = view;
+            initializeEmptyBoard();
         }
 
+        /**
+         * Initialise le plateau avec un damier alternant vert clair et vert sombre
+         */
+        private void initializeEmptyBoard() {
+            for (int row = 0; row < 8; row++) {
+                for (int column = 0; column < 8; column++) {
+                    boolean isEven = (row + column) % 2 == 0;
+                    Color cellColor = isEven ? Color.LIGHTGREEN : Color.DARKGREEN;
+                    view.setCellColor(row, column, cellColor);
+                }
+            }
+        }
 
+        /**
+         * Place les 4 pions initiaux au centre du plateau
+         * Position standard Othello :
+         * - (3,3) et (4,4) : blancs
+         * - (3,4) et (4,3) : noirs
+         */
+        private void placeInitialPieces() {
+            // Pions blancs
+            view.addShapeAtCell(3, 3, Shape.CIRCLE, Color.WHITE);
+            view.addShapeAtCell(4, 4, Shape.CIRCLE, Color.WHITE);
+
+            // Pions noirs
+            view.addShapeAtCell(3, 4, Shape.CIRCLE, Color.BLACK);
+            view.addShapeAtCell(4, 3, Shape.CIRCLE, Color.BLACK);
+        }
+
+        /**
+         * Démarre une nouvelle partie
+         */
+        private void startGame() {
+            gameStarted = true;
+            currentPlayerIsBlack = true;
+            view.resetBoard();
+            initializeEmptyBoard();
+            placeInitialPieces();
+            updatePlayerIndicator();
+            view.removeLabeledElement("StartButton");
+            view.addButton("Nouvelle partie", "ResetButton");
+        }
+
+        /**
+         * Met à jour l'indicateur du joueur actif
+         */
+        private void updatePlayerIndicator() {
+            String playerText = currentPlayerIsBlack ?
+                    "Joueur actif : Noir" : "Joueur actif : Blanc";
+            view.updateLabeledElement("PlayerIndicator", playerText);
+        }
+
+        /**
+         * Gère le clic sur une case du plateau
+         */
         @Override
         public void boardActionOnClick(int row, int column) {
+            if (!gameStarted) {
+                return;
+            }
+
+            Color pieceColor = currentPlayerIsBlack ? Color.BLACK : Color.WHITE;
             view.removeShapesAtCell(row, column);
+            view.addShapeAtCell(row, column, Shape.CIRCLE, pieceColor);
+            currentPlayerIsBlack = !currentPlayerIsBlack;
+            updatePlayerIndicator();
         }
 
+        /**
+         * Gère les clics sur les boutons
+         */
         @Override
         public void buttonActionOnClick(String buttonId) {
-
             switch (buttonId) {
-                case "ButtonChangeLabel" -> {
+                case "StartButton" -> startGame();
+
+                case "ResetButton" -> {
+                    view.removeLabeledElement("ResetButton");
+                    view.addButton("Commencer la partie", "StartButton");
+                    gameStarted = false;
                     view.resetBoard();
-                    view.updateLabeledElement("label", "Updated Text");
-                    view.updateLabeledElement("ButtonChangeLabel", "Reset board");
+                    initializeEmptyBoard();
+                    view.updateLabeledElement("PlayerIndicator", "Cliquez sur 'Commencer la partie'");
                 }
-                case "ButtonStarSquare" -> {
-                    changeCellColors(view, Color.DARKGREEN, Color.GREEN);
-                    changeShapes(view, Shape.STAR, Color.DARKBLUE, Shape.SQUARE, Color.DARKRED);
+
+                case "QuitButton" -> {
+                    System.exit(0);
                 }
-                case "WithLabel" -> {
 
-                        if(hasLabel) {
-                            view.removeLabeledElement("label");
-                            view.addButton("Add label", "WithoutLabel");
-                            view.removeLabeledElement("WithLabel");
-                            hasLabel = false;
-                        }
-
-                }
-                case "WithoutLabel" -> {
-
-                        if(!hasLabel) {
-                            view.removeLabeledElement("WithoutLabel");
-                            view.addButton("Remove label", "WithLabel");
-                            view.addLabel( "label", "label");
-                            hasLabel = true;
-                        }
-
-
-                }
-                default -> throw new IllegalStateException("Unexpected event, button id : " + buttonId);
+                default -> throw new IllegalStateException("Bouton inconnu : " + buttonId);
             }
         }
     }
 
-    static void main() {
-        BoardGameConfiguration boardGameConfiguration = new BoardGameConfiguration("Hello World",
+    public static void main(String[] args) {
+        BoardGameConfiguration boardGameConfiguration = new BoardGameConfiguration(
+                "Othello",
                 new BoardGameDimensions(8, 8),
-                List.of(new LabeledElementConfiguration("Change button & reset board", "ButtonChangeLabel", LabeledElementKind.BUTTON),
-                        new LabeledElementConfiguration("Add squares & stars", "ButtonStarSquare", LabeledElementKind.BUTTON),
-                        new LabeledElementConfiguration("Remove label", "WithLabel", LabeledElementKind.BUTTON),
-                        new LabeledElementConfiguration("Text", "label", LabeledElementKind.TEXT)
-                ));
+                List.of(
+                        new LabeledElementConfiguration("Commencer la partie", "StartButton", LabeledElementKind.BUTTON),
+                        new LabeledElementConfiguration("Quitter", "QuitButton", LabeledElementKind.BUTTON),
+                        new LabeledElementConfiguration("Cliquez sur 'Commencer la partie'", "PlayerIndicator", LabeledElementKind.TEXT)
+                )
+        );
+
         BoardGameController controller = new HelloController();
         BoardGameApplicationLauncher launcher = JavaFXBoardGameApplicationLauncher.getInstance();
         launcher.launchApplication(boardGameConfiguration, controller);
-    }
-
-    private static void changeCellColors(BoardGameView view, Color oddColor, Color evenColor) {
-        for (int row = 0; row < 8; row++) {
-            for (int column = 0; column < 8; column++) {
-                boolean isEven = (row + column) % 2 == 0;
-                Color colorSquare = isEven ? evenColor : oddColor;
-                view.setCellColor(row, column, colorSquare);
-                view.addShapeAtCell(row, column, Shape.TRIANGLE, Color.BLACK);
-            }
-        }
-    }
-
-    private static void changeShapes(BoardGameView view, Shape oddShape, Color oddColor, Shape evenShape, Color evenColor) {
-        for (int row = 0; row < 8; row++) {
-            for (int column = 0; column < 8; column++) {
-                boolean isEven = (row + column) % 2 == 0;
-                Color colorShape = isEven ? evenColor : oddColor;
-                Shape shape = isEven ? evenShape : oddShape;
-                view.removeShapesAtCell(row, column);
-                view.addShapeAtCell(row, column, shape, colorShape);
-            }
-        }
     }
 }
