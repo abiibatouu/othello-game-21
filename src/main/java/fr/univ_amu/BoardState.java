@@ -4,7 +4,7 @@ import fr.univ_amu.m1info.CellState;
 
 public class BoardState implements IBoardState {
     final int boardSize = 8;
-    private CellState[] board= new CellState[4];
+    private CellState[] board= new CellState[boardSize*boardSize];
 
     public BoardState(){
         reset();
