@@ -1,7 +1,9 @@
-package fr.univ_amu.m1info.board_game_library;
+package fr.univ_amu;
 import fr.univ_amu.m1info.CellState;
 
 public interface IBoardState {
+
+    int getBoardSize();
 
     CellState cellStateAt(int i, int j);
 
@@ -16,6 +18,8 @@ public interface IBoardState {
 
     void markAsPlayableBlack(int i, int j);
     void markASPlayableWhite(int i, int j);
+
+    void markAllPlayableAsEmpty();
 
     void reset();
     void initalConfiguration();
