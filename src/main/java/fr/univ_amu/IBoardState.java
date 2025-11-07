@@ -17,12 +17,12 @@ public interface IBoardState {
     void playWhiteAt(int i, int j);
 
     void markAsPlayableBlack(int i, int j);
-    void markASPlayableWhite(int i, int j);
+    void markAsPlayableWhite(int i, int j);
 
     void markAllPlayableAsEmpty();
 
     void reset();
-    void initalConfiguration();
+    void initialConfiguration();
 
     
 }

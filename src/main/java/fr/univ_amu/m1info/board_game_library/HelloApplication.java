@@ -14,10 +14,9 @@ public class HelloApplication {
 
     private static class HelloController implements BoardGameController {
         private BoardGameView view;
-        private static IBoardState board = new BoardState(); //doit aller dans GameLogic
-        private boolean gameStarted = false; // doit aller dans GameLogic
-        private boolean currentPlayerIsBlack = true; // Noir commence, doit aller dans GameLogic
-
+        private static IBoardState board = new BoardState(); 
+        private boolean gameStarted = false;
+        private boolean currentPlayerIsBlack = true; 
         @Override
         public void initializeViewOnStart(BoardGameView view) {
             this.view = view;

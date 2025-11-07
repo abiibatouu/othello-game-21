@@ -14,13 +14,13 @@ public class BoardState implements IBoardState {
 
     public void reset(){
         for (int i = 0; i < boardSize; i++) {
-            for (int j = 0; i < boardSize; i++) {
-                board[i+j*boardSize]=CellState.EMPTY;
+            for (int j = 0; j < boardSize; j++) {
+                board[i*boardSize+j]=CellState.EMPTY;
             }
         }
     }
 
-    public void initalConfiguration(){
+    public void initialConfiguration(){
         reset();
         playWhiteAt(3, 3);
         playWhiteAt(4,4);
@@ -29,48 +29,48 @@ public class BoardState implements IBoardState {
     }
     
     public CellState cellStateAt(int i, int j){
-        return board[i+j*boardSize];
+        return board[i*boardSize+j];
     }
     public boolean isBlack(int i, int j) {
-        return board[i+j*boardSize]==CellState.BLACK;
+        return board[i*boardSize+j]==CellState.BLACK;
     }
     public boolean isWhite(int i, int j) {
-        return board[i+j*boardSize]==CellState.WHITE;
+        return board[i*boardSize+j]==CellState.WHITE;
     }
     
     public boolean isEmpty(int i, int j) {
-        return board[i+j*boardSize]==CellState.EMPTY;
+        return board[i*boardSize+j]==CellState.EMPTY;
     }
 
     public boolean blackCanPlay(int i, int j) {
-        return board[i+j*boardSize]==CellState.MAYBEBLACK;
+        return board[i*boardSize+j]==CellState.MAYBEBLACK;
     }
 
     public boolean whiteCanPlay(int i, int j) {
-        return board[i+j*boardSize]==CellState.MAYBEWHITE;
+        return board[i*boardSize+j]==CellState.MAYBEWHITE;
     }
 
     public void playBlackAt(int i, int j) {
-        board[i+j*boardSize]=CellState.BLACK;
+        board[i*boardSize+j]=CellState.BLACK;
     }
 
     public void playWhiteAt(int i, int j) {
-       board[i+j*boardSize]=CellState.WHITE;
+       board[i*boardSize+j]=CellState.WHITE;
     }
 
     public void markAsPlayableBlack(int i, int j) {
-       board[i+j*boardSize]=CellState.MAYBEBLACK;
+       board[i*boardSize+j]=CellState.MAYBEBLACK;
     }
 
-    public void markASPlayableWhite(int i, int j) {
-       board[i+j*boardSize]=CellState.MAYBEWHITE;
+    public void markAsPlayableWhite(int i, int j) {
+       board[i*boardSize+j]=CellState.MAYBEWHITE;
     }
 
     public void markAllPlayableAsEmpty(){
         for (int i = 0; i < boardSize; i++) {
-            for (int j = 0; i < boardSize; i++) {
-                if (board[i+j*boardSize]==CellState.MAYBEBLACK || board[i+j*boardSize]==CellState.MAYBEWHITE){
-                    board[i+j*boardSize]=CellState.EMPTY;
+            for (int j = 0; j < boardSize; j++) {
+                if (board[i*boardSize+j]==CellState.MAYBEBLACK || board[i*boardSize+j]==CellState.MAYBEWHITE){
+                    board[i*boardSize+j]=CellState.EMPTY;
                 }
             }
         }
