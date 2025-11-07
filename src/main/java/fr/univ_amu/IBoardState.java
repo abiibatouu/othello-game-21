@@ -24,5 +24,6 @@ public interface IBoardState {
     void reset();
     void initialConfiguration();
 
-    
+
+
 }
