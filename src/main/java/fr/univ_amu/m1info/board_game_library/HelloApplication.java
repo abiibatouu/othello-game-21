@@ -1,5 +1,7 @@
 package fr.univ_amu.m1info.board_game_library;
 
+import fr.univ_amu.BoardState;
+import fr.univ_amu.IBoardState;
 import fr.univ_amu.m1info.board_game_library.graphics.*;
 import fr.univ_amu.m1info.board_game_library.graphics.configuration.BoardGameConfiguration;
 import fr.univ_amu.m1info.board_game_library.graphics.configuration.LabeledElementConfiguration;
@@ -12,26 +14,46 @@ public class HelloApplication {
 
     private static class HelloController implements BoardGameController {
         private BoardGameView view;
-        private boolean gameStarted = false;
-        private boolean currentPlayerIsBlack = true; // Noir commence
+        private static IBoardState board = new BoardState(); //doit aller dans GameLogic
+        private boolean gameStarted = false; // doit aller dans GameLogic
+        private boolean currentPlayerIsBlack = true; // Noir commence, doit aller dans GameLogic
 
         @Override
         public void initializeViewOnStart(BoardGameView view) {
             this.view = view;
             initializeEmptyBoard();
         }
+        /**
+         * Affiche l'état courant du tableau
+         */
+        private void printBoard(){
+            for (int row = 0; row < board.getBoardSize(); row++) {
+                for (int column = 0; column < board.getBoardSize(); column++) {
+                    view.removeShapesAtCell(row, column);
+                    Color cellColor = Color.GREEN;
+                    if (board.blackCanPlay(row, column)){
+                        cellColor = Color.DARKGREEN;
+                    }
+                    if (board.whiteCanPlay(row, column)){
+                        cellColor = Color.LIGHTGREEN;
+                    }
+                    view.setCellColor(row, column, cellColor);
+                    if (board.isBlack(row, column)) {        
+                        view.addShapeAtCell(row, column, Shape.CIRCLE, Color.BLACK);
+                    }
+                    if (board.isWhite(row, column)) {        
+                        view.addShapeAtCell(row, column, Shape.CIRCLE, Color.WHITE);
+                    }
+                }
+            }
+        }
 
         /**
          * Initialise le plateau avec un damier alternant vert clair et vert sombre
          */
         private void initializeEmptyBoard() {
-            for (int row = 0; row < 8; row++) {
-                for (int column = 0; column < 8; column++) {
-                    boolean isEven = (row + column) % 2 == 0;
-                    Color cellColor = isEven ? Color.LIGHTGREEN : Color.DARKGREEN;
-                    view.setCellColor(row, column, cellColor);
-                }
-            }
+            board.reset();
+            printBoard();
         }
 
         /**
@@ -41,21 +63,16 @@ public class HelloApplication {
          * - (3,4) et (4,3) : noirs
          */
         private void placeInitialPieces() {
-            // Pions blancs
-            view.addShapeAtCell(3, 3, Shape.CIRCLE, Color.WHITE);
-            view.addShapeAtCell(4, 4, Shape.CIRCLE, Color.WHITE);
-
-            // Pions noirs
-            view.addShapeAtCell(3, 4, Shape.CIRCLE, Color.BLACK);
-            view.addShapeAtCell(4, 3, Shape.CIRCLE, Color.BLACK);
+            board.initalConfiguration();
+            printBoard();
         }
 
         /**
          * Démarre une nouvelle partie
          */
         private void startGame() {
-            gameStarted = true;
-            currentPlayerIsBlack = true;
+            gameStarted = true; // doit aller dans GameLogic
+            currentPlayerIsBlack = true; // doit aller dans GameLogic
             view.resetBoard();
             initializeEmptyBoard();
             placeInitialPieces();
@@ -78,14 +95,17 @@ public class HelloApplication {
          */
         @Override
         public void boardActionOnClick(int row, int column) {
-            if (!gameStarted) {
+            if (!gameStarted) {  // doit récupérer depuis GameLogic
                 return;
             }
 
-            Color pieceColor = currentPlayerIsBlack ? Color.BLACK : Color.WHITE;
+            Color pieceColor = currentPlayerIsBlack ? Color.BLACK : Color.WHITE;  
             view.removeShapesAtCell(row, column);
             view.addShapeAtCell(row, column, Shape.CIRCLE, pieceColor);
             currentPlayerIsBlack = !currentPlayerIsBlack;
+            /*
+             * Remplacer les 4 lignes au dessus par un appel à "playMove" (nom provisoire) de GameLogic, puis un printBoard
+             */
             updatePlayerIndicator();
         }
 
@@ -100,7 +120,7 @@ public class HelloApplication {
                 case "ResetButton" -> {
                     view.removeLabeledElement("ResetButton");
                     view.addButton("Commencer la partie", "StartButton");
-                    gameStarted = false;
+                    gameStarted = false; // donner à gamelogic
                     view.resetBoard();
                     initializeEmptyBoard();
                     view.updateLabeledElement("PlayerIndicator", "Cliquez sur 'Commencer la partie'");
