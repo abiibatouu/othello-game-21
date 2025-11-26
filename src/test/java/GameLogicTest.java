@@ -228,6 +228,7 @@ public class GameLogicTest {
     @Test
     void testGetBlackScore() {
         BoardState testBoard = new BoardState();
+        testBoard.clearBoard();
         GameLogic testGame = new GameLogic(testBoard);
 
         testBoard.playBlackAt(0, 0);
@@ -242,6 +243,7 @@ public class GameLogicTest {
     @Test
     void testGetWhiteScore() {
         BoardState testBoard = new BoardState();
+        testBoard.clearBoard();
         GameLogic testGame = new GameLogic(testBoard);
 
         testBoard.playBlackAt(0, 0);
@@ -256,6 +258,7 @@ public class GameLogicTest {
     @Test
     void testGetCurrentScores() {
         BoardState testBoard = new BoardState();
+        testBoard.clearBoard();
         GameLogic testGame = new GameLogic(testBoard);
 
         testBoard.playWhiteAt(7, 7);
@@ -272,6 +275,7 @@ public class GameLogicTest {
     @Test
     void testGetScoreString() {
         BoardState testBoard = new BoardState();
+        testBoard.clearBoard();
         GameLogic testGame = new GameLogic(testBoard);
 
         testBoard.playBlackAt(0, 0);
@@ -372,9 +376,9 @@ public class GameLogicTest {
     @Test
     void testGetWinnerBlackWins() {
         BoardState testBoard = new BoardState();
+        testBoard.clearBoard();
         GameLogic testGame = new GameLogic(testBoard);
 
-        testBoard.reset();
         testBoard.playBlackAt(0, 0);
         testBoard.playBlackAt(3, 4);
         testBoard.playWhiteAt(7, 7);
@@ -417,9 +421,9 @@ public class GameLogicTest {
     @Test
     void testGameOverMessageBlackWins() {
         BoardState testBoard = new BoardState();
+        testBoard.clearBoard();
         GameLogic testLogic = new GameLogic(testBoard);
 
-        testBoard.reset();
         // Noir : 5 pions
         testBoard.playBlackAt(0, 0);
         testBoard.playBlackAt(0, 1);
@@ -441,9 +445,8 @@ public class GameLogicTest {
     @Test
     void testGameOverMessageWhiteWins() {
         BoardState testBoard = new BoardState();
+        testBoard.clearBoard();
         GameLogic testLogic = new GameLogic(testBoard);
-
-        testBoard.reset();
         // Noir : 2 pions
         testBoard.playBlackAt(0, 0);
         testBoard.playBlackAt(0, 1);
@@ -465,7 +468,7 @@ public class GameLogicTest {
         BoardState testBoard = new BoardState();
         GameLogic testLogic = new GameLogic(testBoard);
 
-        testBoard.reset();
+        testBoard.clearBoard();
         // Noir : 3 pions
         testBoard.playBlackAt(0, 0);
         testBoard.playBlackAt(0, 1);
